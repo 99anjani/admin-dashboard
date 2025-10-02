@@ -1,33 +1,66 @@
-import { Box, Button, TextField } from "@mui/material";
+import { Box, Button, TextField ,MenuItem} from "@mui/material";
 import { Formik } from "formik";
 import * as yup from "yup";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Header from "../../Components/header";
+import { toast } from "react-toastify";
+
 
 const initialValues={
-    firstName:"",
-    lastName:"",
-    occupation:"",
+    fullName:"",
     email:"",
+    age:"",
+    occupation: "",
     contact:"",
-    address:"" 
+    address:"" ,
+    city: "",
+    zipCode:"",
+    accessLevel:"user"
 }
 const phoneRegExp =/^((\+[1-9]{1,4}[ -]?)|(\([0-9]{2,3}\)[ -]?)|([0-9]{2,4})[ -]?)*?[0-9]{3,4}[ -]?[0-9]{3,4}$/;
 
-const checkoutSchema=yup.object().shape({
-    firstName: yup.string().required("Required"),
-    lastName: yup.string().required("Required"),
-    occupation: yup.string().required("Required"),
-    email: yup.string().email("Invalid Email ").required("Required"),
-    contact: yup.string().matches(phoneRegExp, "Phone number is not valid").required("Required"),
-    address: yup.string().required("Required")
-})
+const checkoutSchema = yup.object().shape({
+    fullName: yup.string().required("Full name is required"),                   
+    email: yup.string().email("Invalid email").required("Email is required"),
+    age: yup.number()                                                       
+        .typeError("Age must be a number")
+        .min(18, "Age must be at least 18")
+        .max(100, "Age must be less than 100")
+        .required("Age is required"),
+    contact: yup.string()                                                      
+        .matches(phoneRegExp, "Phone number is not valid")
+        .required("Phone number is required"),
+    address: yup.string().required("Address is required"),
+    city: yup.string().required("City is required"), 
+    occupation: yup.string().required("Occupation is required"),                         
+    zipCode: yup.string().required("Zip code is required"),                  
+    accessLevel: yup.string()                                                
+        .oneOf(['admin', 'manager', 'user'], "Invalid access level")
+        .required("Access level is required"),
+});
 const Form = () => {
 
     const isNonMobile= useMediaQuery("(min-width:600px)");
-    const handleFormSubmit = (values, { resetForm }) => {
-        console.log(values);
-        resetForm();
+    const handleFormSubmit = async (values, { resetForm }) => {
+        try{
+            const response = await fetch('http://localhost:5000/api/users',{   
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(values),
+                }
+            )
+            if(!response.ok){
+                const errorData=await response.json();
+                throw new Error(errorData.message || 'Failed to create user')
+            }
+            const newUser = await response.json();
+            toast.success("User created successfully!")
+
+        }catch(error){
+
+        }
     }
 
     return (
@@ -44,7 +77,8 @@ const Form = () => {
                     touched,
                     handleBlur,
                     handleChange,
-                    handleSubmit
+                    handleSubmit,
+                    isSubmitting
                 }) => (
                     <form onSubmit={handleSubmit}>
                         <Box
@@ -62,27 +96,14 @@ const Form = () => {
                                 fullWidth
                                 variant="filled"
                                 type="text"
-                                label="First Name"
+                                label="Full Name"
                                 onBlur={handleBlur}
                                 onChange={handleChange}
-                                value={values.firstName}
-                                name="firstName"
-                                error={!!touched.firstName && !!errors.firstName}
-                                helperText={touched.firstName && errors.firstName}
-                                sx={{ gridColumn: "span 2" }}
-                            />
-                            <TextField
-                                fullWidth
-                                variant="filled"
-                                type="text"
-                                label="Last Name"
-                                onBlur={handleBlur}
-                                onChange={handleChange}
-                                value={values.lastName}
-                                name="lastName"
-                                error={!!touched.lastName && !!errors.lastName}
-                                helperText={touched.lastName && errors.lastName}
-                                sx={{ gridColumn: "span 2" }}
+                                value={values.fullName}
+                                name="fullName"
+                                error={!!touched.fullName && !!errors.fullName}
+                                helperText={touched.fullName && errors.fullName}
+                                sx={{ gridColumn: "span 4" }}
                             />
                             <TextField
                                 fullWidth
@@ -95,20 +116,7 @@ const Form = () => {
                                 name="email"
                                 error={!!touched.email && !!errors.email}
                                 helperText={touched.email && errors.email}
-                                sx={{ gridColumn: "span 4" }}
-                            />
-                            <TextField
-                                fullWidth
-                                variant="filled"
-                                type="text"
-                                label="Occupation"
-                                onBlur={handleBlur}
-                                onChange={handleChange}
-                                value={values.occupation}
-                                name="occupation"
-                                error={!!touched.occupation && !!errors.occupation}
-                                helperText={touched.occupation && errors.occupation}
-                                sx={{ gridColumn: "span 4" }}
+                                sx={{ gridColumn: "span 2" }}
                             />
                             <TextField
                                 fullWidth
@@ -121,8 +129,35 @@ const Form = () => {
                                 name="contact"
                                 error={!!touched.contact && !!errors.contact}
                                 helperText={touched.contact && errors.contact}
-                                sx={{ gridColumn: "span 4" }}
+                                sx={{ gridColumn: "span 2" }}
                             />
+                            <TextField
+                                fullWidth
+                                variant="filled"
+                                type="text"
+                                label="Occupation"
+                                onBlur={handleBlur}
+                                onChange={handleChange}
+                                value={values.occupation}
+                                name="occupation"
+                                error={!!touched.occupation && !!errors.occupation}
+                                helperText={touched.occupation && errors.occupation}
+                                sx={{ gridColumn: "span 2" }}
+                            />
+                            <TextField
+                                fullWidth
+                                variant="filled"
+                                type="text"
+                                label="Age"
+                                onBlur={handleBlur}
+                                onChange={handleChange}
+                                value={values.age}
+                                name="age"
+                                error={!!touched.age && !!errors.age}
+                                helperText={touched.age && errors.age}
+                                sx={{ gridColumn: "span 2" }}
+                            />
+                            
                             <TextField
                                 fullWidth
                                 variant="filled"
@@ -134,12 +169,55 @@ const Form = () => {
                                 name="address"
                                 error={!!touched.address && !!errors.address}
                                 helperText={touched.address && errors.address}
-                                sx={{ gridColumn: "span 4" }}
+                                sx={{ gridColumn: "span 2" }}
                             />
+                            <TextField
+                                fullWidth
+                                variant="filled"
+                                type="text"
+                                label="City"
+                                onBlur={handleBlur}
+                                onChange={handleChange}
+                                value={values.city}
+                                name="city"
+                                error={!!touched.city && !!errors.city}
+                                helperText={touched.city && errors.city}
+                                sx={{ gridColumn: "span 2" }}
+                            />
+                            <TextField
+                                fullWidth
+                                variant="filled"
+                                type="text"
+                                label="Zip Code"
+                                onBlur={handleBlur}
+                                onChange={handleChange}
+                                value={values.zipCode}
+                                name="zipCode"
+                                error={!!touched.zipCode && !!errors.zipCode}
+                                helperText={touched.zipCode && errors.zipCode}
+                                sx={{ gridColumn: "span 2" }}
+                            />
+                            <TextField
+                                fullWidth
+                                variant="filled"
+                                select
+                                label="Access Level"
+                                onBlur={handleBlur}
+                                onChange={handleChange}
+                                value={values.accessLevel}
+                                name="accessLevel"
+                                error={!!touched.accessLevel && !!errors.accessLevel}
+                                helperText={touched.accessLevel && errors.accessLevel}
+                                sx={{ gridColumn: "span 2" }}
+                            >
+                                <MenuItem value="user">User</MenuItem>
+                                <MenuItem value="manager">Manager</MenuItem>
+                                <MenuItem value="admin">Admin</MenuItem>
+                            </TextField>
                         </Box>
                         <Box display="flex" justifyContent="end" mt="20px">
-                            <Button type="submit" color="secondary"  variant="contained">
-                                Create New User
+                            <Button type="submit" color="secondary" variant="contained" disabled={isSubmitting}>
+                                {isSubmitting ? "Creating..." : "Create New User"}
                             </Button>
                         </Box>
                     </form>

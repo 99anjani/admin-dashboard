@@ -2,7 +2,6 @@ import { Box ,useTheme } from "@mui/material";
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { tokens } from "../../theme";
 import Header from "../../Components/header";
-import { mockDataContacts } from '../../Data/mockData';
 import { useState } from "react";
 import { useEffect } from "react";
 
@@ -16,15 +15,15 @@ const Contacts = () => {
     useEffect(()=>{
         const fetchContacts = async() => {
             try{
-                console.log("Fetching contacts from backend");
-                const res = await fetch('http://localhost:5000/api/contacts');
+                console.log("Fetching user contacts from backend");
+                const res = await fetch('http://localhost:5000/api/users');
 
                 if(!res.ok){
                     throw new Error('Failed to fetch contacts');
                 }
 
                 const data = await res.json();
-                console.log('Contacts Received', data);
+                console.log('User Contacts Received', data);
                 
                 setContacts(data);
                 setLoading(false);
@@ -44,7 +43,7 @@ const Contacts = () => {
             valueGetter: (params) => params.row._id
         },
         {
-            field: "name",
+            field: "fullName",
             headerName: "Name",
             flex:1,
             cellClassName: 'name-column--cell'
@@ -55,7 +54,7 @@ const Contacts = () => {
             flex: 1
         },
         {
-            field: "phone",
+            field: "contact",
             headerName: "Phone Number",
             flex: 1
         },

@@ -1,19 +1,20 @@
 const mongoose = require('mongoose')
 
-const contactSchema = new mongoose.Schema({
-    name: {
+const userSchema = new mongoose.Schema({
+    fullName: {
         type: String,
         required: true,
     },
     email: {
         type: String,
         required: true,
+        unique: true,
     },
     age: {
         type: Number,
         required: true,
     },
-    phone: {
+    contact: {
         type: String,
         required: true,
     },
@@ -29,8 +30,24 @@ const contactSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-},
-    { timestamps: true, }
-);
+    occupation: {
+        type: String,
+        required: true,
+    },
+    accessLevel: {
+        type: String,
+        enum: ['admin', 'manager', 'user'],
+        default: 'user',
+        required: true,
+    },
 
-module.exports = mongoose.model('Contact',contactSchema)
+
+    isActive: {
+        type: Boolean,
+        default: true,
+    }
+},{
+    timestamps: true,
+})
+
+module.exports = mongoose.model('User',userSchema)

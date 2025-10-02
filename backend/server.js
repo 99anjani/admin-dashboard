@@ -1,4 +1,4 @@
-// server.js
+
 const express = require('express');
 const mongoose = require('mongoose');
 require('dotenv').config(); // read .env
@@ -10,11 +10,11 @@ app.use(express.json());
 
 
 app.get('/', (req, res) => {
-    res.send('API is running ✅');
+    res.send('API is running...');
 });
 
-app.use('/api/contacts' , require('./routes/contacts'))
 
+app.use('/api/users', require('./routes/users'));
 const start = async () => {
     try {
         if (process.env.MONGO_URI) {

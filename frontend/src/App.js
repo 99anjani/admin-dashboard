@@ -4,7 +4,6 @@ import { Route,Routes } from "react-router-dom";
 import TopBar from "./Scenes/global/TopBar";
 import SideBar from "./Scenes/global/SideBar";
 import Dashboard from "./Scenes/dashboard";
-import { useState } from "react";
 import Team from "./Scenes/team";
 import Invoices from "./Scenes/invoices";
 import Contacts from "./Scenes/contacts";
@@ -15,7 +14,8 @@ import Bar from "./Scenes/bar";
 import Pie from "./Scenes/pie";
 import Line from "./Scenes/line";
 import Geo from "./Scenes/geo";
-
+import { ToastContainer } from "react-toastify";
+import React, { useState } from "react";
 
 function App() {
   const [theme, colorMode] = useMode();
@@ -23,7 +23,21 @@ function App() {
   return (
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
+        
         <CssBaseline />
+        <ToastContainer
+          position="top-right"
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="colored"
+        />
+
         <div className="app">
         <SideBar isSidebar={isSidebar} />
           <main className="content">
