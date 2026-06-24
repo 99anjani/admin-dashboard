@@ -15,6 +15,7 @@ app.get('/', (req, res) => {
 
 
 app.use('/api/users', require('./routes/users'));
+app.use('/api/invoices', require('./routes/invoices'))
 const start = async () => {
     try {
         if (process.env.MONGO_URI) {

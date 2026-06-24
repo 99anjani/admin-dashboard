@@ -1,12 +1,36 @@
-import { Box ,Typography, useTheme } from "@mui/material";
+import { Alert, Box ,Typography, useTheme } from "@mui/material";
 import { DataGrid } from '@mui/x-data-grid';
 import { tokens } from "../../theme";
 import Header from "../../Components/header";
-import { mockDataInvoices } from '../../Data/mockData';
+import { useState } from "react";
+import { useEffect } from "react";
+import ProgressCircle from "../../Components/progressCircle";
 
 const Invoices = () => {
     const theme= useTheme();
     const colors=tokens(theme.palette.mode);
+
+    const [invoices, setInvoices] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(()=>{
+        const fetchInvoices = async () => {
+            try{
+                const res = await fetch("http://localhost:5000/api/invoices");
+                if (!res.ok) throw new Error("Failed to fetch invoices");
+                const data = await res.json();
+                setInvoices(data);
+            }
+            catch(error){
+                console.error("Error Fetching Invoices", error);
+                setError(error.message)
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchInvoices();
+    },[])
 
     const column=[
         {
@@ -46,6 +70,26 @@ const Invoices = () => {
         }
     ]
 
+    if (loading) {
+        return (
+            <Box m="20px">
+                <Header title="TEAM" subtitle="Managing the Team Members" />
+                <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+                    <ProgressCircle color="secondary" />
+                </Box>
+            </Box>
+        );
+    }
+    if (error) {
+        return (
+            <Box m="20px">
+                <Header title="INVOICES" subtitle="List of Invoice Balances" />
+                <Alert severity="error" sx={{ mt: 2 }}>
+                    Error loading invoices: {error}. Make sure the backend is running on port 5000.
+                </Alert>
+            </Box>
+        );
+    }
     return(
         <Box m="20px">
             <Header
@@ -71,7 +115,8 @@ const Invoices = () => {
             >
                 <DataGrid 
                     checkboxSelection
-                    rows={mockDataInvoices} 
+                    rows={invoices}
+                    getRowId={(row) => row._id} 
                     columns={column} 
                     initialState={{
                         pagination: {

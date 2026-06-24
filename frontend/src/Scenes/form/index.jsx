@@ -41,7 +41,7 @@ const checkoutSchema = yup.object().shape({
 const Form = () => {
 
     const isNonMobile= useMediaQuery("(min-width:600px)");
-    const handleFormSubmit = async (values, { resetForm }) => {
+    const handleFormSubmit = async (values, { resetForm, setSubmitting }) => {
         try{
             const response = await fetch('http://localhost:5000/api/users',{   
                 method: 'POST',
@@ -57,9 +57,12 @@ const Form = () => {
             }
             const newUser = await response.json();
             toast.success("User created successfully!")
+            resetForm();
 
         }catch(error){
-
+            toast.error(`Error: ${error.message}`);
+        }finally {
+            setSubmitting(false);
         }
     }
 
@@ -69,6 +72,7 @@ const Form = () => {
         <Formik
         onSubmit={handleFormSubmit}
         initialValues={initialValues}
+        validationSchema={checkoutSchema} 
         >
             {
                 ({
